@@ -1,0 +1,56 @@
+{
+  "chatlab": {
+    "version": "0.0.2",
+    "exportedAt": 1705276800,
+    "generator": "synthetic-example"
+  },
+  "meta": {
+    "name": "合成示例会话",
+    "platform": "wechat",
+    "type": "private"
+  },
+  "members": [
+    {
+      "platformId": "demo_alice",
+      "accountName": "示例甲"
+    },
+    {
+      "platformId": "demo_bob",
+      "accountName": "示例乙"
+    }
+  ],
+  "messages": [
+    {
+      "platformMessageId": "demo-message-1",
+      "sender": "demo_alice",
+      "accountName": "示例甲",
+      "timestamp": 1705276800,
+      "type": 0,
+      "content": "这是一条合成消息，不来自真实聊天。"
+    },
+    {
+      "platformMessageId": "demo-message-2",
+      "sender": "demo_bob",
+      "accountName": "示例乙",
+      "timestamp": 1705276801,
+      "type": 2,
+      "content": "微信语音\n语音时长：1.260 秒\nvoiceDetails={\"durationMilliseconds\":1260,\"durationSeconds\":1.26,\"durationKnown\":true,\"durationSource\":\"voicemsg@voicelength\",\"sourceUnit\":\"milliseconds\"}"
+    },
+    {
+      "platformMessageId": "demo-message-3",
+      "sender": "demo_alice",
+      "accountName": "示例甲",
+      "timestamp": 1705276900,
+      "type": 23,
+      "content": "微信通话\n原始状态：通话时长 01:05\n接通状态：已接通\n通话时长：00:01:05\ncallDetails={\"status\":\"connected\",\"connected\":true,\"durationSeconds\":65,\"durationKnown\":true,\"originalText\":\"通话时长 01:05\",\"callId\":\"wechat-call:60f5dc060ab777c9589a803a1b61387f\",\"identitySource\":\"message\",\"durationSource\":\"display_text\",\"sourceRoomType\":null}"
+    },
+    {
+      "platformMessageId": "demo-message-4",
+      "sender": "demo_bob",
+      "accountName": "示例乙",
+      "timestamp": 1705277000,
+      "type": 23,
+      "content": "微信通话\n原始状态：未应答\n接通状态：未接通\n通话时长：未知（原记录未提供，不按零时长计算）\ncallDetails={\"status\":\"unanswered\",\"connected\":false,\"durationSeconds\":null,\"durationKnown\":false,\"originalText\":\"未应答\",\"callId\":\"wechat-call:f0bb1c6e2436f093ab6e67b795d9a0f8\",\"identitySource\":\"message\",\"sourceRoomType\":null}"
+    }
+  ]
+}

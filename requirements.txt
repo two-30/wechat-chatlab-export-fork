@@ -1,0 +1,2 @@
+# Only needed for Zstandard-compressed WeChat message bodies.
+zstandard>=0.22,<1
