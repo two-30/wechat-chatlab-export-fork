@@ -2,7 +2,8 @@ name: Synthetic tests
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Python 3.9 has published builds for 22.04; newer images may omit it.
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python: ['3.9', '3.12']
