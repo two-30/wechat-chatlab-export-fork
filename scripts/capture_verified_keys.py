@@ -122,8 +122,11 @@ def arm(debugger, command, result, internal_dict):
         result.SetError("This helper requires the arm64 WeChat process.")
         return
     arguments = shlex.split(command)
+    include_media = bool(arguments and arguments[0] == '--include-media')
+    if include_media:
+        arguments = arguments[1:]
     if len(arguments) != 1:
-        result.SetError('Usage: verified_key_capture "/absolute/path/to/private"')
+        result.SetError('Usage: verified_key_capture [--include-media] "/absolute/path/to/private"')
         return
     ROOT = Path(arguments[0]).expanduser().resolve()
     for identifier in HOOK_IDS:
@@ -141,6 +144,13 @@ def arm(debugger, command, result, internal_dict):
         path.relative_to(database_root).as_posix()
         for path in (database_root / "message").glob("message_[0-9]*.db")
     }
+    if include_media:
+        media = {path.relative_to(database_root).as_posix()
+                 for path in (database_root / "message").glob("media_[0-9]*.db")}
+        if not media:
+            result.SetError("No media databases found; no hooks installed.")
+            return
+        REQUIRED.update(media)
     if not REQUIRED.issubset({relative for relative, _ in TARGETS}):
         result.SetError("Required database headers were not found; no hooks installed.")
         return

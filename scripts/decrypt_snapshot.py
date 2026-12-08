@@ -40,19 +40,24 @@ def ensure_quit():
         raise RuntimeError("无法检查微信进程，未创建快照。")
 
 
-def selected_paths(source):
+def selected_paths(source, include_media=False):
     paths = [source / "contact/contact.db"]
     paths.extend(sorted((source / "message").glob("message_[0-9]*.db")))
     if not paths[0].is_file() or len(paths) == 1:
         raise RuntimeError("缺少联系人库或消息库，无法建立完整的导出快照。")
+    if include_media:
+        media = sorted((source / "message").glob("media_[0-9]*.db"))
+        if not media:
+            raise RuntimeError("未找到 message/media_*.db，无法创建语音媒体快照。")
+        paths.extend(media)
     return paths
 
 
-def snapshot(root):
+def snapshot(root, include_media=False):
     ensure_quit()
     config = json.loads((root / "config.json").read_text())
     source = Path(config["db_dir"]).expanduser().resolve()
-    paths = selected_paths(source)
+    paths = selected_paths(source, include_media)
     keys = json.loads((root / config["keys_file"]).read_text())
     relatives = [path.relative_to(source).as_posix() for path in paths]
     missing = [relative for relative in relatives if relative not in keys]
@@ -194,11 +199,14 @@ def main():
     parser.add_argument("--project-dir", required=True, type=Path)
     parser.add_argument("--sqlcipher", default="sqlcipher")
     parser.add_argument("--output", type=Path, help="明文数据库输出目录，默认私有目录下 decrypted")
+    parser.add_argument("--include-media", action="store_true", help="创建快照时同时纳入语音媒体分库及 WAL")
     args = parser.parse_args()
+    if args.include_media and args.action != "snapshot":
+        parser.error("--include-media 仅用于 snapshot；decrypt 自动恢复清单中的全部库。")
     root = args.project_dir.expanduser().resolve()
     try:
         if args.action == "snapshot":
-            snapshot(root)
+            snapshot(root, args.include_media)
         else:
             output = (args.output or root / "decrypted").expanduser().resolve()
             decrypt(root, args.sqlcipher, output)

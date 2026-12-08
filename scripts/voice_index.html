@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信语音导出索引</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:32px auto;padding:0 20px;max-width:1100px;color:#24342e;background:#f7f9f6}p{line-height:1.7}nav,.pager{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;align-items:center}select,input,button{font:inherit;padding:9px;border:1px solid #c5d0c8;border-radius:6px;background:white}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;border-bottom:1px solid #e4e9e4;padding:12px;font-size:14px}audio{width:260px;max-width:100%}a{color:#146a48}button:disabled{opacity:.4}@media(max-width:700px){th:nth-child(3),td:nth-child(3){display:none}audio{width:180px}}
+</style>
+<h1>微信语音导出索引</h1>
+<p id="summary"></p>
+<p>时间采用北京时间。MP3 可直接播放，SILK 为原始数据。记录时长与解码时长分别保留，未补静音或裁剪。<br>本页无需联网；移动文件时请保留整个导出目录。语音消息不包含通话录音。</p>
+<nav><select id="month" aria-label="月份"><option value="">全部月份</option></select><select id="sender" aria-label="发言人"><option value="">全部发言人</option></select><input id="query" placeholder="搜索日期、发言人或序号" aria-label="搜索"></nav>
+<div class="pager"><button id="prev">上一页</button><span id="status" aria-live="polite"></span><button id="next">下一页</button></div>
+<table><thead><tr><th>时间 / 发言人</th><th>音频 / 状态</th><th>时长</th></tr></thead><tbody id="rows"></tbody></table>
+<p><a href="index.json">逐条索引、缺失原因及 SHA-256</a></p>
+<script>
+const report=__VOICE_DATA__,voices=report.voices;
+document.getElementById('summary').textContent=`语音 ${report.requested} 条，已导出 ${report.exported} 条，缺失 ${report.missing} 条。`;
+const month=document.getElementById('month'),sender=document.getElementById('sender'),query=document.getElementById('query'),rows=document.getElementById('rows');
+for(const value of [...new Set(voices.map(v=>v.time.slice(0,7)))])month.add(new Option(value,value));
+for(const value of [...new Set(voices.map(v=>v.sender))])sender.add(new Option(value,value));
+let page=0,filtered=voices;const size=50;
+const reasons={no_server_id:'缺少服务器消息 ID，未猜测关联',missing_media:'本机媒体库未找到此语音',empty_media:'媒体记录没有音频数据'};
+function render(){
+  rows.replaceChildren();
+  for(const voice of filtered.slice(page*size,(page+1)*size)){
+    const tr=document.createElement('tr'),info=document.createElement('td'),play=document.createElement('td'),duration=document.createElement('td');
+    const name=document.createElement('strong');name.textContent=voice.sender;info.append(name,document.createElement('br'),document.createTextNode(voice.time.slice(0,19)),document.createElement('br'),document.createTextNode('#'+voice.sequence));
+    if(voice.status==='exported'){
+      if(voice.mp3){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=voice.mp3;play.append(audio,document.createElement('br'));}
+      for(const [format,label] of [['silk','原始 SILK'],['mp3','下载 MP3']]){if(!voice[format])continue;const link=document.createElement('a');link.href=voice[format];link.download='';link.textContent=label;play.append(link,document.createTextNode(' '));}
+    }else{play.textContent=reasons[voice.status];}
+    duration.textContent=voice.recordedMilliseconds===null?'记录时长未知':`记录 ${(voice.recordedMilliseconds/1000).toFixed(3)} 秒`;
+    if(voice.mp3)duration.append(document.createElement('br'),document.createTextNode(`音频 ${(voice.decodedMilliseconds/1000).toFixed(3)} 秒`));
+    tr.append(info,play,duration);rows.append(tr);
+  }
+  document.getElementById('status').textContent=`${filtered.length} 条 · 第 ${page+1} / ${Math.max(1,Math.ceil(filtered.length/size))} 页`;
+  document.getElementById('prev').disabled=page===0;document.getElementById('next').disabled=(page+1)*size>=filtered.length;
+}
+function filter(){const text=query.value.trim();filtered=voices.filter(v=>(!month.value||v.time.startsWith(month.value))&&(!sender.value||v.sender===sender.value)&&(!text||`${v.time} ${v.sender} ${v.sequence}`.includes(text)));page=0;render();}
+month.onchange=sender.onchange=filter;query.oninput=filter;
+document.getElementById('prev').onclick=()=>{page--;render();};document.getElementById('next').onclick=()=>{page++;render();};render();
+</script>
+</html>

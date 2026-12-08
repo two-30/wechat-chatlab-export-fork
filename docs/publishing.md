@@ -16,6 +16,7 @@ python scripts/check_public_tree.py
 - 文件名、教程、示例、截图中没有真实姓名、聊天名称、微信 ID、个人路径或本机统计结果。
 - JSON 示例与测试数据确为人工构造，而非仅替换姓名的真实聊天。
 - 没有附带 `config.json`、`all_keys*.json`、数据库、WAL、日志、应用备份或 ChatLab 用户数据库。
+- 没有附带真实 SILK、MP3、PCM、WAV、语音索引或包含真实昵称和统计数的报告。音频测试须在临时目录现场合成，不提交真实语音片段。
 - 没有带出原来工作目录的 `.git` 历史。`.gitignore` 不会抹掉已经进入提交历史的秘密。
 
 ## 第一次发布
@@ -24,7 +25,7 @@ python scripts/check_public_tree.py
 
 ```bash
 git init
-git add README.md LICENSE THIRD_PARTY_NOTICES.md requirements.txt .gitignore \
+git add README.md LICENSE THIRD_PARTY_NOTICES.md requirements.txt requirements-voice.txt .gitignore \
   docs scripts tests examples .github
 git diff --cached --stat
 git diff --cached

@@ -24,7 +24,7 @@ class SnapshotTests(unittest.TestCase):
             (source / 'contact').mkdir(parents=True)
             (source / 'message').mkdir()
             work.mkdir()
-            paths = ['contact/contact.db', 'message/message_0.db']
+            paths = ['contact/contact.db', 'message/message_0.db', 'message/media_0.db']
             key = os.urandom(32).hex()
             keys = {name: {'enc_key': key} for name in paths}
             (work / 'config.json').write_text(json.dumps({'db_dir': str(source), 'keys_file': 'keys.json'}))
@@ -61,8 +61,18 @@ class SnapshotTests(unittest.TestCase):
                     page = stream.read(4096)
                 self.assertTrue(helper.key_matches_page(bytes.fromhex(key), page))
                 self.assertFalse(helper.key_matches_page(bytes(32), page))
+                (work / 'all_keys_compat.json').write_text(json.dumps({name: keys[name] for name in paths[:2]}))
+                debugger, result = mock.Mock(), mock.Mock()
+                debugger.GetSelectedTarget().GetTriple.return_value = 'arm64-apple-macosx'
+                debugger.GetSelectedTarget().BreakpointCreateByName.return_value.GetNumLocations.return_value = 1
+                debugger.GetSelectedTarget().BreakpointCreateByName.return_value.GetID.return_value = 1
+                helper.arm(debugger, json.dumps(str(work)), result, {})
+                self.assertTrue(json.loads((work / 'verified-key-status.json').read_text())['ready'])
+                helper.arm(debugger, '--include-media ' + json.dumps(str(work)), result, {})
+                state = json.loads((work / 'verified-key-status.json').read_text())
+                self.assertEqual((state['requiredCount'], state['requiredMatched'], state['ready']), (3, 2, False))
                 with mock.patch.object(recovery, 'ensure_quit'):
-                    recovery.snapshot(work)
+                    recovery.snapshot(work, include_media=True)
             finally:
                 for writer in writers:
                     writer.communicate('.quit\n', timeout=15)
@@ -137,6 +147,35 @@ class SnapshotTests(unittest.TestCase):
         for value in ('../bad.db', '/tmp/bad.db', ''):
             with self.assertRaises(RuntimeError):
                 recovery.safe_relative(value)
+
+    def test_media_snapshot_is_opt_in_and_requires_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, work = root / 'dbs', root / 'private'
+            (source / 'contact').mkdir(parents=True)
+            (source / 'message').mkdir()
+            work.mkdir()
+            names = ['contact/contact.db', 'message/message_0.db']
+            for name in names:
+                (source / name).write_bytes(b'synthetic')
+            self.assertEqual(recovery.selected_paths(source), [source / name for name in names])
+            with self.assertRaisesRegex(RuntimeError, 'media_'):
+                recovery.selected_paths(source, include_media=True)
+            media = source / 'message/media_0.db'
+            media.write_bytes(b'synthetic-media')
+            Path(str(media) + '-wal').write_bytes(b'synthetic-media-wal')
+            self.assertNotIn(media, recovery.selected_paths(source))
+            (work / 'config.json').write_text(json.dumps({'db_dir': str(source), 'keys_file': 'keys.json'}))
+            (work / 'keys.json').write_text(json.dumps({name: {} for name in names}))
+            with mock.patch.object(recovery, 'ensure_quit'):
+                with self.assertRaisesRegex(RuntimeError, '密钥不齐'):
+                    recovery.snapshot(work, include_media=True)
+                self.assertFalse((work / 'snapshot-status.json').exists())
+                (work / 'keys.json').write_text(json.dumps({name: {} for name in names + ['message/media_0.db']}))
+                recovery.snapshot(work, include_media=True)
+            state = json.loads((work / 'snapshot-status.json').read_text())
+            copied = Path(state['directory'])
+            self.assertEqual((copied / 'message/media_0.db-wal').read_bytes(), b'synthetic-media-wal')
 
 
 if __name__ == '__main__':

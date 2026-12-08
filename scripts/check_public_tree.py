@@ -13,6 +13,8 @@ ALLOWED = {
     "scripts/build_call_report.py", "scripts/check_public_tree.py",
     "examples/synthetic.chatlab.json", "tests/test_export.py", "tests/test_snapshot.py",
     ".github/workflows/tests.yml",
+    "requirements-voice.txt", "scripts/export_voice_files.py", "scripts/voice_index.html",
+    "tests/test_voice.py", "docs/voice-export.md",
 }
 SKIP_DIRECTORIES = {".git", ".venv", "__pycache__"}
 PATTERNS = {

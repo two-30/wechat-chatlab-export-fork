@@ -17,5 +17,7 @@
 - SQLCipher 命令行：恢复加密数据库副本，适用所安装版本的许可证。
 - Apple Command Line Tools / LLDB：本机调试器，适用 Apple 对应条款。
 - Homebrew：教程使用的安装工具；不在仓库中分发。
+- [silk-python / pysilk](https://github.com/synodriver/pysilk)：可选语音解码依赖，通过其 SILK 编解码绑定处理腾讯 SILK V3，适用其上游及所含编解码器的许可证；不在仓库中分发源码或二进制。
+- [FFmpeg](https://ffmpeg.org/)：可选 MP3 转换和重解码校验依赖，使用所安装构建提供的 `libmp3lame`，适用相应构建及编码器许可证；不在仓库中分发。
 
 仓库的 `LICENSE` 使用 WTFPL v2。许可证正文中的 Sam Hocevar 是许可证文本作者，不是本项目或微信导出工具的作者署名。

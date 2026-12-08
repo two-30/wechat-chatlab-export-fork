@@ -1,0 +1,3 @@
+-r requirements.txt
+# 仅 --mp3 需要；原始 SILK 导出不需要此依赖。
+silk-python>=0.2.9,<0.3

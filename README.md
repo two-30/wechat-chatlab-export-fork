@@ -15,11 +15,14 @@
 | 消息 ID | 优先保留服务器 ID；缺失时生成包含库名、表名和本地 ID 的稳定标识 |
 | 通话 | 解析中文显示状态和 `通话时长/通话中断 mm:ss`、`hh:mm:ss` |
 | 每条语音时长 | 从 `voicemsg@voicelength` 提取毫秒值，同时输出秒值 |
-| 图片、音频、视频文件 | 不导出媒体二进制文件，也不做语音转文字 |
+| 语音消息文件 | 独立命令导出本机已有原始 SILK，可选生成 MP3、校验值与离线播放索引 |
+| 图片、视频与其他附件 | 不导出；不做语音转文字，也不生成通话录音 |
 | 月度通话报告 | 按北京时间、通话标识去重，生成 Markdown、JSON 和只读 SQL |
 | 手机尚未同步到 Mac 的记录 | 无法凭本机数据库补出 |
 
 通话和语音时长写进消息正文，分别附带 `callDetails=`、`voiceDetails=` JSON，便于显示与查询。它们是本项目的正文约定，并非 ChatLab 标准新增的顶层字段。具体展示和 AI 查询能力取决于 ChatLab 版本与所选模型工具。
+
+需要可播放的语音文件，请阅读[语音文件导出教程](docs/voice-export.md)。这条路径需要额外捕获媒体库密钥并用 `snapshot --include-media` 建立快照；ChatLab JSON 本身不内嵌音频，也不会自动关联这些本地文件。
 
 ## 适用范围
 
@@ -94,6 +97,8 @@ scripts/capture_verified_keys.py LLDB arm64 密钥捕获与 HMAC 验证
 scripts/decrypt_snapshot.py      离线 DB/WAL 副本恢复与校验
 scripts/wechat_to_chatlab.py     只读转换器
 scripts/build_call_report.py    月度通话核验
+scripts/export_voice_files.py   原始 SILK 导出、可选 MP3 转换与校验
+scripts/voice_index.html        本地语音分页播放索引模板
 scripts/check_public_tree.py    发布目录检查
 examples/synthetic.chatlab.json 合成示例
 tests/                          合成测试，不连接微信
@@ -107,6 +112,8 @@ tests/                          合成测试，不连接微信
 python -m unittest discover -s tests -v
 python scripts/check_public_tree.py
 ```
+
+语音转换集成测试需要先安装 `requirements-voice.txt` 和 FFmpeg，测试音频在临时目录现场合成。未安装时只跳过这两项可选转换测试；默认 SILK 导出测试仍执行。CI 会安装语音依赖并运行转换测试。媒体库 WAL 恢复测试沿用可选 SQLCipher 环境。
 
 测试使用合成 SQLite 数据，覆盖群发言人映射、压缩正文、通话状态、跨月去重、语音时长和缺失值。安装 SQLCipher 后还会运行真正的加密 DB + WAL 恢复测试；未安装时该项跳过。测试不会启动或连接微信。合成示例已在本机 ChatLab 原生解析器中核验消息类型、正文与消息 ID，仍建议在自己的版本中先做少量导入检查。
 

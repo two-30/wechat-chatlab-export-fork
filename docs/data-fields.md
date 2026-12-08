@@ -52,6 +52,8 @@ SQL 示例默认临时表为 `message(ts, type, content)`。ChatLab 版本可能
 
 每月累计时优先对整数毫秒求和，避免逐条四舍五入带来的误差。不读取音频文件，不还原音频下载地址，不输出语音解密 key，也不会自动生成语音文字。
 
+以上描述的是 ChatLab JSON 转换器。独立的[语音文件导出命令](voice-export.md)读取已解密媒体库，可保留原始 SILK、生成 MP3 和 `index.json`；不改变 ChatLab JSON 的字段或正文约定。语音索引同时保留 `recordedMilliseconds` 和可选的 `decodedMilliseconds`，前者是微信记录时长，后者是实际解码时长，两者不强制对齐。
+
 ## 消息映射和边界
 
 微信文本映射为 ChatLab 0，图片 1，语音 2，视频 3，文件 4，表情 5，链接 7，位置 8，通话 23，引用 25。应用消息按高 32 位子类型和 XML 子类型识别；未知类型记为 99。
