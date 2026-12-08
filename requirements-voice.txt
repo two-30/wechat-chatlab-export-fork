@@ -1,3 +1,4 @@
 -r requirements.txt
 # 仅 --mp3 需要；原始 SILK 导出不需要此依赖。
-silk-python>=0.2.9,<0.3
+# 0.2.8 提供 Python 3.9 的安装包；0.2.9 未发布该版本的 wheel。
+silk-python>=0.2.8,<0.3
